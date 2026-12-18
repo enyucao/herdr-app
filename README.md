@@ -2,6 +2,45 @@
 
 Herdr is a desktop app for terminals and coding agents. Keep work in spaces, see which agents need you, and leave terminals running when you close the window.
 
+> [!IMPORTANT]
+> **🍴 This fork adds one optional layout: reorder machine groups in the Spaces sidebar.**
+> Herdr sorts machine groups by name. With this layout you right-click a remote
+> machine's header and choose **Move up**, **Move down**, **Move to top** or
+> **Reset order (by name)**; the order is kept across restarts. Nothing to
+> compile: it is a mod plus a layout for your installed Herdr (tested on 0.1.21,
+> macOS). See [Machine order](#machine-order-this-fork) below.
+> Everything else in this README is upstream Herdr's.
+
+## Machine order (this fork)
+
+> [!TIP]
+> Files: [`share/machine-order/`](share/machine-order/) (details in its
+> [`RECIPE.md`](share/machine-order/RECIPE.md)). Install on macOS or Linux, where
+> Herdr keeps its files in `~/.config/herdr-app`:
+>
+> ```sh
+> git clone --depth 1 https://github.com/enyucao/herdr-app /tmp/herdr-machine-order
+> cp -Rn /tmp/herdr-machine-order/share/machine-order/mods/sheet-side-machine-order ~/.config/herdr-app/mods/
+> cp -n  /tmp/herdr-machine-order/share/machine-order/layouts/main-machine-order.json ~/.config/herdr-app/layouts/
+> herdr-app check ~/.config/herdr-app/mods/sheet-side-machine-order
+> herdr-app do layout.switch '{"name":"main-machine-order"}'
+> ```
+>
+> No restart needed: Herdr loads mods and layouts live. Then right-click a machine
+> header in the Spaces sidebar ("This computer" always stays first).
+>
+> - Switch back: `herdr-app do layout.switch '{"name":"main"}'` (or `Ctrl+Shift+L`).
+>   Your own layouts are not changed.
+> - Remove: switch back, then delete `~/.config/herdr-app/mods/sheet-side-machine-order`
+>   and `~/.config/herdr-app/layouts/main-machine-order.json`.
+> - Limits: only the sidebar order changes; Cmd+1..9 and `space.next` still follow
+>   machine names. The copied mod is not updated with Herdr; after an update,
+>   rebuild it with the steps in `RECIPE.md` if the sidebar changed.
+> - `cp -n` never overwrites: if you already have a mod or layout with these names,
+>   rename the new one first.
+>
+> Upstream request: [herdrdev/herdr-app#573](https://github.com/herdrdev/herdr-app/issues/573).
+
 ## Install
 
 ### Linux and macOS

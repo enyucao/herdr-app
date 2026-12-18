@@ -7,6 +7,25 @@ import { div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { spaces, machines, panes, run, openOverlay, exec, hc, shared, setShared, watchFolder, window, checking, layoutOptions } from "herdr";
 
+// [machine-order] Remote machine groups in the user's chosen order (shared state
+// "machine.order", saved across restarts); machines not in it follow by name.
+export const MACHINE_ORDER = "machine.order";
+export function orderMachines(names) {
+  const saved = shared(MACHINE_ORDER);
+  const order = Array.isArray(saved) ? saved : [];
+  const rank = n => { const i = order.indexOf(n); return i === -1 ? Infinity : i; };
+  return [...names].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0));
+}
+// Moves machine `name` within the current list `names` (already ordered): by ±1, or "top" / "bottom".
+export function moveMachine(names, name, to) {
+  const list = orderMachines(names);
+  const from = list.indexOf(name);
+  if (from === -1) return;
+  const dest = to === "top" ? 0 : to === "bottom" ? list.length - 1 : Math.max(0, Math.min(list.length - 1, from + to));
+  list.splice(dest, 0, list.splice(from, 1)[0]);
+  setShared(MACHINE_ORDER, list);
+}
+
 // Where a space is now: its first terminal's live folder, else where it was made.
 // `ps`: panes(), read once by the caller (each read copies every pane).
 export function place(s, ps) {
@@ -353,6 +372,11 @@ export class SpaceList {
     openOverlay({ mod: "sheet-side-machine-order", kind: "popup", width: 216, height: 260, props: { menu: "space", space: w.id } });
   }
 
+  // [machine-order] Right-click a remote machine header: move its group.
+  machineMenu(m, names) {
+    openOverlay({ mod: "sheet-side-machine-order", kind: "popup", width: 216, height: 150, props: { menu: "machine", machine: m, names } });
+  }
+
   orderingDue(now, ms) {
     return this.ordering && now - this.ordering.at >= 1000
       && this.ordering.machines.every(name => ms.some(m => m.name === name && m.layout === "ready"));
@@ -419,7 +443,8 @@ export class SpaceList {
     // children, and machine headers, login notes and loading rows count too.
     this.activeAt = -1;
     let before = 0;
-    const remote = [...new Set([...rows.map(r => r.w.machine).filter(Boolean), ...this.machines.map(m => m.name), ...Object.keys(this.reconnecting)])].sort();
+    const remoteNames = [...new Set([...rows.map(r => r.w.machine).filter(Boolean), ...this.machines.map(m => m.name), ...Object.keys(this.reconnecting)])];
+    const remote = orderMachines(remoteNames);
     const loading = m => {
       const layout = ms.find(k => k.name === m)?.layout;
       return layout === "loading" || (!layout && this.machines.some(k => k.name === m && k.state === "connected"))
@@ -451,6 +476,7 @@ export class SpaceList {
           this.save("machines.folded", [...this.folded]);
           cx.notify();
         })
+        .when(Boolean(m), el => el.on_mouse_down("right", () => this.machineMenu(m, remote)))
         .when(machine?.keeps_running_after_logout === false, el => el.child(div().id(`machine-logout-${m}`)
           .flex_none().text_color(t.blocked).tooltip("Agents stop when you disconnect. Click for the fix.")
           .on_click((_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "machine-add", kind: "dialog", width: 560 }); }).child("⚠")))

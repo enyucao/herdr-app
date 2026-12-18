@@ -1,7 +1,7 @@
 import { div, svg } from "gpui-kit";
 import { h_flex, v_flex, ScrollHandle } from "gpui-base";
 import { closeOverlay, exec, keys, machines, openOverlay, panes, props, run, setShared, shared, spaces, window } from "herdr";
-import { coreMachines, DEFAULT_COLOR, PALETTE, markFill, place } from "./spaces.js";
+import { coreMachines, DEFAULT_COLOR, PALETTE, markFill, place, moveMachine, MACHINE_ORDER } from "./spaces.js";
 
 export function formatShortcut(keys, mac) {
   const labels = mac
@@ -108,6 +108,24 @@ export class SidebarMenu {
     ];
   }
 
+  // [machine-order] Menu for a remote machine header: reorder machine groups.
+  machineItems() {
+    const { machine: name, names = [] } = this.options;
+    const move = (label, icon, to) => ({ label, icon, action: () => {
+      closeOverlay(props().overlay);
+      moveMachine(names, name, to);
+    } });
+    return [
+      move("Move up", "chevron-left", -1),
+      move("Move down", "chevron-down", 1),
+      move("Move to top", "pin", "top"),
+      { label: "Reset order (by name)", icon: "x", separated: true, action: () => {
+        closeOverlay(props().overlay);
+        setShared(MACHINE_ORDER, null);
+      } },
+    ];
+  }
+
   spaceItems() {
     const { space: id } = this.options;
     const command = (label, icon, name) => ({ label, icon, hint: formatShortcut(keys().find(b => b.section === "global"
@@ -137,7 +155,7 @@ export class SidebarMenu {
   }
 
   render(t) {
-    const menu = this.options.menu === "space" ? this.spaceItems() : this.machines();
+    const menu = this.options.menu === "space" ? this.spaceItems() : this.options.menu === "machine" ? this.machineItems() : this.machines();
     const selected = shared("space.colors")?.[this.options.space] ?? DEFAULT_COLOR;
     return v_flex().id("sheet-side-menu").track_focus(this.focus).w_full().min_h(0).p(5).bg(t.popover).text_size(12.8)
       .when(Boolean(this.scroll) && menu.length > 9, el => el.h(300).overflow_y_scrollbar().mode("hover").track_scroll(this.scroll))
