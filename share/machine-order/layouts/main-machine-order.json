@@ -1,5 +1,10 @@
 {
+  "title": "Herdr (machine order)",
   "id": "root",
+  "cloned_from": {
+    "name": "main",
+    "version": "0.1.21"
+  },
   "type": "row",
   "options": {
     "pane_gaps": {
@@ -233,7 +238,7 @@
           },
           "window_drag": true,
           "content": {
-            "mod": "sheet-side",
+            "mod": "sheet-side-machine-order",
             "props": {
               "part": "top"
             }
@@ -257,7 +262,7 @@
               },
               "min": 90,
               "content": {
-                "mod": "sheet-side",
+                "mod": "sheet-side-machine-order",
                 "props": {
                   "part": "spaces"
                 }
@@ -271,7 +276,7 @@
               },
               "min": 90,
               "content": {
-                "mod": "sheet-side",
+                "mod": "sheet-side-machine-order",
                 "props": {
                   "part": "agents"
                 }
@@ -286,7 +291,7 @@
             "px": 32
           },
           "content": {
-            "mod": "sheet-side",
+            "mod": "sheet-side-machine-order",
             "props": {
               "part": "foot"
             }
